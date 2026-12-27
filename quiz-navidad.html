@@ -1,0 +1,554 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>¿Qué canción es? Edición Navidad</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="Quiz musical navideño: escucha medio segundo y adivina la canción.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Yeseva+One&family=Figtree:wght@400;500;600;700;800&display=swap">
+<style>
+:root{color-scheme:dark;--sky:#7d1226;--deep:#430817;--cream:#fff3dc;--dim:#f0c5bd;--gold:#f6c95f;--pine:#154736;--snow:#fff8ee;--wine:#5a0d1d;--lv:#f6c95f}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;height:100%}
+body{min-height:100%;display:flex;flex-direction:column;position:relative;overflow-x:clip;color:var(--cream);font:500 16px/1.45 Figtree,"Segoe UI",system-ui,sans-serif;background:radial-gradient(90% 70% at 50% 34%,#a01c33 0,var(--sky) 45%,var(--deep) 100%) fixed}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer;border:0;background:none}
+[hidden]{display:none!important}
+:focus-visible{outline:3px solid var(--cream);outline-offset:3px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+
+/* cabecera */
+header{position:relative;z-index:3;display:flex;flex-wrap:wrap;align-items:center;gap:10px 22px;padding:18px max(4vw,16px) 6px}
+h1{margin:0;font:400 clamp(24px,2.6vw,34px)/1.05 "Yeseva One",Georgia,serif}
+.stats{display:flex;gap:18px;color:var(--dim);font-size:15px}
+.stats b{color:var(--gold);font-weight:800;font-size:18px;font-variant-numeric:tabular-nums}
+.acts{margin-left:auto;display:flex;gap:10px}
+.acts button{min-height:44px;padding:0 18px;border-radius:22px;background:#ffffff14;font-weight:700;display:flex;align-items:center;gap:8px}
+.acts button:hover{background:#ffffff28}
+svg.i{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round;flex:none}
+
+/* guirnalda de niveles */
+#levels{position:relative;z-index:2;width:min(980px,100%);margin:0 auto;padding:26px 16px 0;display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:12px}
+#wire{position:absolute;inset:0 0 auto;width:100%;height:44px;overflow:visible;pointer-events:none}
+.lv{position:relative;min-height:50px;margin-top:var(--drop);border-radius:12px 12px 26px 26px;padding:0 6px;font-weight:800;background:color-mix(in srgb,var(--c) 24%,#4a0a19);color:var(--c);transform-origin:50% -14px;transition:background .2s,color .2s,box-shadow .2s}
+.lv::before{content:"";position:absolute;left:50%;top:-11px;width:22px;height:12px;margin-left:-11px;border-radius:4px 4px 0 0;background:var(--pine);box-shadow:inset 0 -3px #0d3327}
+.lv small{font-weight:600;font-size:13px;margin-left:5px;opacity:.85}
+.lv:hover{background:color-mix(in srgb,var(--c) 38%,#4a0a19)}
+.lv[aria-pressed=true]{background:var(--c);color:#38060f;box-shadow:0 0 34px color-mix(in srgb,var(--c) 60%,transparent)}
+.lv[aria-pressed=true]{animation:sway 2.6s ease-in-out infinite}
+@keyframes sway{0%,100%{rotate:-1.6deg}50%{rotate:1.6deg}}
+
+/* juego */
+main{position:relative;z-index:2;flex:1;width:min(640px,100%);margin:0 auto;padding:30px 16px 34px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:20px}
+#cane{position:relative;width:100%;height:30px;border-radius:15px;background:#35050f;box-shadow:inset 0 0 0 2px #ffffff1c;margin-bottom:22px}
+#open,#fill{position:absolute;inset:3px auto 3px 3px;border-radius:12px;max-width:calc(100% - 6px)}
+#open{background:#ffffff26;transition:width .35s}
+#fill{width:0;background:repeating-linear-gradient(115deg,#fff8ee 0 12px,#e02b45 12px 24px);box-shadow:inset 0 3px 3px #ffffff80,inset 0 -4px 4px #7d122650}
+.tick{position:absolute;top:0;bottom:0;width:2px;background:#ffffff30}
+#mark{position:absolute;top:34px;translate:-50%;font-weight:800;font-size:15px;color:var(--lv);transition:left .35s;white-space:nowrap}
+#hang{position:relative;display:grid;place-items:center;padding-top:26px;transform-origin:50% -60px}
+#hang.on{animation:swing 1.1s ease-in-out infinite}
+@keyframes swing{0%,100%{rotate:-4deg}50%{rotate:4deg}}
+#play{position:relative;width:clamp(150px,23vh,196px);aspect-ratio:1;border-radius:50%;padding:0;transition:scale .15s;filter:drop-shadow(0 16px 22px #2a030b90)}
+#play svg{width:100%;height:100%;display:block;overflow:visible}
+#play:hover{scale:1.03}#play:active{scale:.97}
+#play:disabled{cursor:progress}
+#play .icon{fill:#5a0d1d}
+#len{position:absolute;left:calc(100% + 16px);top:58%;translate:0 -50%;font:400 30px/1 "Yeseva One",Georgia,serif;color:var(--lv);white-space:nowrap}
+#ask{width:100%;position:relative;display:flex;gap:10px}
+#q{width:100%;height:60px;border-radius:30px;border:2px solid #ffffff30;background:#35050fcc;padding:0 20px 0 52px;font-size:18px}
+#q::placeholder{color:#e2aaa4;opacity:1}
+#q:focus{outline:0;border-color:var(--gold)}
+.box{position:relative;flex:1}
+.box>svg{position:absolute;left:20px;top:20px;width:20px;height:20px;color:var(--dim)}
+#skip,.go{height:60px;flex:none;border-radius:30px;padding:0 24px;font-weight:800;font-size:17px;display:flex;align-items:center;gap:9px}
+#skip{background:#ffffff18}#skip:hover{background:#ffffff2e}
+.go{background:var(--gold);color:#38060f}.go:hover{background:#ffdb86}
+#list{position:absolute;z-index:9;left:0;right:0;bottom:calc(100% + 8px);margin:0;padding:6px;list-style:none;border-radius:20px;background:var(--snow);color:#38060f;box-shadow:0 14px 44px #1c020890}
+#list li{padding:9px 14px;border-radius:14px;cursor:pointer;display:flex;justify-content:space-between;gap:14px;align-items:baseline}
+#list li b{overflow-wrap:anywhere}#list li span{color:#8a4650;font-size:14px;text-align:right}
+#list li[aria-selected=true]{background:#fbdcae}
+#msg{margin:0;min-height:48px;text-align:center;color:var(--cream);text-wrap:balance}
+#msg strong{color:var(--cream)}
+#msg button{color:var(--gold);font-weight:800;text-decoration:underline;padding:4px 6px}
+#card{width:100%;display:grid;grid-template-columns:112px minmax(0,1fr) auto;gap:4px 18px;align-items:center;padding:14px;border-radius:26px;background:var(--snow);color:#38060f;box-shadow:0 14px 44px #1c020870;animation:pop .35s cubic-bezier(.2,1.4,.5,1)}
+@keyframes pop{from{scale:.9;opacity:0}}
+#card img{width:112px;height:112px;border-radius:16px;display:block;background:#e9cfae}
+#verdict{font-weight:800;color:var(--ok)}
+#card h2{margin:2px 0;font:400 24px/1.1 "Yeseva One",Georgia,serif;overflow-wrap:anywhere}
+#card p{margin:0}#card a{color:#8c1a30;font-size:14px;font-weight:700}
+
+/* paisaje */
+#scene{position:relative;z-index:1;pointer-events:none;height:0}
+#scene svg{position:absolute;bottom:-2px;overflow:visible}
+#hills{left:0;width:100%;height:118px}
+#left{left:max(1vw,0px);width:clamp(150px,23vw,330px)}
+#right{right:max(1vw,0px);width:clamp(150px,24vw,350px)}
+#man{transform-origin:150px 330px}
+#man.dance{animation:dance .55s ease-in-out infinite alternate}
+@keyframes dance{from{transform:rotate(-4deg)}to{transform:rotate(4deg) translateY(-6px)}}
+#man .sad,#man.lose .happy{display:none}#man.lose .sad{display:inline}
+#man.win{animation:jump .4s ease-out 4 alternate}
+@keyframes jump{to{transform:translateY(-34px)}}
+footer{position:relative;z-index:2;background:var(--snow);color:var(--wine)}
+.ctl{width:min(980px,100%);margin:0 auto;padding:16px 16px 12px;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px 28px}
+.ctl>div{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+.ctl label,.ctl span{font-weight:800;margin-right:4px}
+.sec{min-width:54px;min-height:44px;border-radius:14px;font-weight:800;background:#f7dfc4}
+.sec:hover{background:#f3cf9f}.sec.done{background:#e8c7bd}.sec[aria-pressed=true]{background:#8c1a30;color:#fff8ee}
+#vol{width:170px;height:44px;accent-color:#b51f3a}
+footer p{margin:0;padding:0 16px 14px;text-align:center;font-size:13px;color:#83404b}
+#sky{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:1}
+
+@media(max-width:760px){
+ header{padding-top:12px}.acts{margin-left:0}.acts button{padding:0 14px}
+ #levels{grid-template-columns:repeat(3,minmax(0,1fr));gap:20px 10px}.lv{margin-top:0;font-size:15px}#wire{height:30px}
+ main{padding:24px 16px 150px;gap:16px}
+ #left,#right{width:138px}#hills{height:90px}
+}
+@media(max-width:520px){
+ .stats{gap:14px;font-size:14px}
+ #ask{flex-direction:column}#skip{justify-content:center;height:50px}
+ #len{font-size:24px;left:calc(100% + 8px)}
+ #card{grid-template-columns:84px minmax(0,1fr)}#card img{width:84px;height:84px}#card .go{grid-column:1/-1;justify-content:center;height:52px;margin-top:8px}
+ .ctl{justify-content:center}#secs{justify-content:center}#secs span{width:100%;text-align:center}
+}
+@media(min-width:761px) and (max-height:820px){main{gap:12px;padding-block:14px 44px}#hills{height:80px}#play{width:140px}#levels{padding-top:18px}#hang{padding-top:18px}}
+</style>
+</head>
+<body>
+<header>
+  <h1>¿Qué canción es?</h1>
+  <div class="stats"><span><b id="pts">0</b> puntos</span><span>racha <b id="run">0</b></span><span>récord <b id="best">0</b></span></div>
+  <div class="acts">
+    <button id="new"><svg class="i" viewBox="0 0 24 24"><path d="M20 11a8 8 0 0 0-14-4L3 10M3 4v6h6M4 13a8 8 0 0 0 14 4l3-3M21 20v-6h-6"/></svg>Otra canción</button>
+    <button id="full" aria-label="Pantalla completa" title="Pantalla completa"><svg class="i" viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button>
+  </div>
+</header>
+
+<nav id="levels" aria-label="Dificultad"></nav>
+
+<main>
+  <div id="cane" aria-hidden="true"><div id="open"></div><div id="fill"></div><div id="mark"></div></div>
+  <div id="hang">
+    <button id="play" aria-label="Escuchar">
+      <svg viewBox="0 0 200 200" aria-hidden="true">
+        <defs>
+          <radialGradient id="g1" cx=".36" cy=".28" r=".85"><stop offset="0" stop-color="#ffe9ac"/><stop offset=".45" stop-color="#f3c04f"/><stop offset="1" stop-color="#b8741c"/></radialGradient>
+          <clipPath id="c1"><circle cx="100" cy="100" r="98"/></clipPath>
+        </defs>
+        <path d="M100-26V-70" stroke="#f6c95f" stroke-width="2.5"/><circle cx="100" cy="-20" r="9" fill="none" stroke="#e8b545" stroke-width="4"/>
+        <rect x="80" y="-13" width="40" height="19" rx="5" fill="#c98a2b"/><path d="M88-12v17M96-12v17M104-12v17M112-12v17" stroke="#8f5a14" stroke-width="2"/>
+        <circle cx="100" cy="100" r="98" fill="url(#g1)"/>
+        <g clip-path="url(#c1)">
+          <path d="M-5 46Q100 78 205 46V60Q100 92-5 60Z" fill="#a81c35"/><path d="M-5 142Q100 174 205 142V156Q100 188-5 156Z" fill="#a81c35"/>
+          <path d="M-5 64Q100 96 205 64M-5 138Q100 170 205 138" fill="none" stroke="#fff3dc" stroke-width="2.5" stroke-dasharray="1 9" stroke-linecap="round"/>
+          <path d="M150 0A98 98 0 0 1 60 196Q150 190 176 110 188 50 150 0Z" fill="#7a3f0a" opacity=".2"/>
+        </g>
+        <ellipse cx="58" cy="42" rx="22" ry="11" transform="rotate(-38 58 42)" fill="#fff" opacity=".7"/>
+        <path class="icon" id="ico" d="M82 78q0-7 6-4l36 23q5 4 0 8l-36 23q-6 3-6-4Z"/>
+      </svg>
+    </button>
+    <div id="len"></div>
+  </div>
+
+  <form id="ask" autocomplete="off">
+    <div class="box">
+      <svg class="i" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m21 21-5-5"/></svg>
+      <input id="q" type="text" role="combobox" aria-expanded="false" aria-controls="list" aria-autocomplete="list" aria-label="Busca el título o el artista" placeholder="Título o artista…" enterkeyhint="done" spellcheck="false">
+      <ul id="list" role="listbox" hidden></ul>
+    </div>
+    <button type="button" id="skip"><svg class="i" viewBox="0 0 24 24"><path d="m5 5 10 7-10 7ZM19 5v14"/></svg><span id="skipT">Saltar</span></button>
+  </form>
+
+  <section id="card" hidden>
+    <img id="cover" alt="" width="112" height="112">
+    <div><span id="verdict"></span><h2 id="title"></h2><p id="artist"></p><a id="apple" target="_blank" rel="noopener">Escuchar en Apple Music</a></div>
+    <button class="go" id="next">Siguiente</button>
+  </section>
+  <p id="msg" aria-live="polite"></p>
+</main>
+
+<div id="scene" aria-hidden="true">
+  <svg id="hills" viewBox="0 0 1200 150" preserveAspectRatio="none"><path d="M0 70Q170 0 380 62T760 50 1200 40V152H0Z" fill="#8b2b40"/><path d="M0 105Q220 40 480 104T900 92 1200 84V152H0Z" fill="#d59a99"/><path d="M0 136Q300 96 620 134T1200 122V152H0Z" fill="#fff8ee"/></svg>
+  <svg id="left" viewBox="0 0 330 380">
+    <path d="M262 110 212 210h26l-44 78h32l-46 72h164l-46-72h32l-44-78h26Z" fill="#154736"/><path d="M262 110 312 210h-26l44 78h-32l46 72h-60Q290 230 262 110Z" fill="#0d3327"/>
+    <path d="M262 110l-20 40q12 12 22 2t18-2ZM224 232q20 16 40 4t36-2l-14-24h-48ZM206 316q26 16 56 4t54-4l-18-28h-72Z" fill="#fff8ee"/>
+    <path d="m262 84 6 15 16 1-12 11 4 16-14-9-14 9 4-16-12-11 16-1Z" fill="#f6c95f"/>
+    <g fill="#f6c95f"><circle cx="250" cy="196" r="6"/><circle cx="296" cy="272" r="6"/><circle cx="226" cy="345" r="6"/></g><g fill="#e02b45"><circle cx="278" cy="184" r="6"/><circle cx="246" cy="272" r="6"/><circle cx="288" cy="344" r="6"/></g>
+    <g id="man">
+      <ellipse cx="118" cy="368" rx="92" ry="12" fill="#d9a9a2"/>
+      <circle cx="116" cy="296" r="74" fill="#fff"/><path d="M160 237a74 74 0 0 1-84 121q92 2 84-121Z" fill="#ecc9c6"/>
+      <path d="M58 256Q22 240 8 206M10 216-6 212M12 214 16 194M172 254Q206 236 216 200M213 212l17-6M214 210l-9-15" fill="none" stroke="#5b2f1d" stroke-width="7" stroke-linecap="round"/>
+      <g fill="#5a0d1d"><circle cx="112" cy="276" r="6"/><circle cx="112" cy="302" r="6"/><circle cx="112" cy="328" r="6"/></g>
+      <circle cx="114" cy="182" r="52" fill="#fff"/><path d="M144 140a52 52 0 0 1-58 86q62-4 58-86Z" fill="#ecc9c6"/>
+      <path d="M68 222q46 26 94 0l4 18q-52 26-102 0Z" fill="#1d6a50"/><path d="M132 238l30-6 14 58-28 6Z" fill="#1d6a50"/><path d="M137 262l31-7M141 278l31-7" stroke="#f6c95f" stroke-width="5"/>
+      <path d="M62 182Q58 118 114 118T166 182" fill="none" stroke="#f6c95f" stroke-width="10"/>
+      <rect x="48" y="162" width="24" height="44" rx="11" fill="#e02b45"/><rect x="156" y="162" width="24" height="44" rx="11" fill="#b51f3a"/>
+      <circle cx="96" cy="172" r="6" fill="#38060f"/><circle cx="130" cy="172" r="6" fill="#38060f"/>
+      <path d="M110 184l-34 12q14 8 36 2Z" fill="#f08a2c"/>
+      <path class="happy" d="M92 206q20 16 40-4" fill="none" stroke="#38060f" stroke-width="5" stroke-linecap="round"/>
+      <path class="sad" d="M96 214q16-14 34-2" fill="none" stroke="#38060f" stroke-width="5" stroke-linecap="round"/>
+    </g>
+  </svg>
+  <svg id="right" viewBox="0 0 350 300">
+    <path d="M66 96 30 170h18L16 232h24L8 292h118l-34-60h24l-30-62h16Z" fill="#154736"/><path d="M66 96 102 170H86l30 62H92l34 60H80Q92 190 66 96Z" fill="#0d3327"/>
+    <path d="M66 96 51 128q8 8 16 2t15-2ZM40 188q14 10 28 2t26 0l-10-20H48Z" fill="#fff8ee"/>
+    <path d="M226 128h52v166h-52Z" fill="#fbe6cf"/><path d="M256 128h22v166h-22Z" fill="#e2b9a8"/><path d="M216 132 252 64l36 68Z" fill="#a81c35"/><path d="M252 64l36 68h-22Z" fill="#7d1226"/><path d="M218 134 252 64l14 28q-12 12-22 2-6 24-26 40Z" fill="#fff8ee"/>
+    <path d="M252 64V40M243 48h18" stroke="#f6c95f" stroke-width="5"/>
+    <path d="M241 172v-14a11 11 0 0 1 22 0v14Z" fill="#5a0d1d"/><path d="M245 170q0-12 7-12t7 12Z" fill="#f6c95f"/>
+    <path d="M116 206h124v88H116Z" fill="#fff0da"/><path d="M212 206h28v88h-28Z" fill="#e6c0ae"/><path d="M104 210 142 160h84l28 50Z" fill="#a81c35"/><path d="M100 212 140 156h88l12 22q-16 14-28 2-16 18-34 2-18 18-34 4-12 26-44 26Z" fill="#fff8ee"/>
+    <path d="M280 222h62v72h-62Z" fill="#fff0da"/><path d="M270 226 296 184h34l22 42Z" fill="#a81c35"/><path d="M268 228 294 181h38l8 16q-14 10-24 0-14 24-48 31Z" fill="#fff8ee"/>
+    <g fill="#ffd673"><path d="M132 226h20v24h-20ZM186 226h20v24h-20ZM300 238h22v22h-22Z"/></g><path d="M142 226v24M132 238h20M196 226v24M186 238h20M311 238v22M300 249h22" stroke="#a5642a" stroke-width="2.5"/>
+    <path d="M159 294v-34a10 10 0 0 1 20 0v34Z" fill="#7d1226"/><circle cx="169" cy="264" r="7" fill="none" stroke="#1d6a50" stroke-width="4"/>
+  </svg>
+</div>
+
+<footer>
+  <div class="ctl">
+    <div id="secs"><span>Adivinar tras</span></div>
+    <div><label for="vol">Volumen</label><input id="vol" type="range" min="0" max="100" value="70"></div>
+  </div>
+  <p>Fragmentos y portadas: vistas previas de Apple Music. Pulsa la barra espaciadora para escuchar.</p>
+</footer>
+<canvas id="sky" aria-hidden="true"></canvas>
+
+<script>
+{
+/* ───────── CANCIONES ─────────
+   nivel | id de Apple Music | título | artista
+   Niveles: 1 Fácil · 2 Medio · 3 Difícil · 4 Experto · 5 Imposible
+   El id es el número que va detrás de "?i=" en el enlace de la canción en Apple Music. */
+const DATA=`
+2|279643872|Qué suerte la mía|Estopa
+3|598957507|El del medio de los Chichos|Estopa
+4|168343924|El bichito del amor|El Fary
+1|1441154439|Don't Stop the Music|Rihanna
+1|1444893703|Bad Romance|Lady Gaga
+1|1440756789|Party Rock Anthem|LMFAO
+2|693126353|Nunca debí enamorarme|Camela
+1|1440622264|On the Floor|Jennifer Lopez y Pitbull
+3|1786000515|Impacto|Daddy Yankee
+1|295619127|Colgando en tus manos|Carlos Baute y Marta Sánchez
+3|1443492403|Virtual Diva|Don Omar
+1|1443368808|Bailando|Enrique Iglesias
+1|1442889700|Bulería|David Bisbal
+2|154804952|Mi carro|Manolo Escobar
+2|186822880|Por la boca vive el pez|Fito y Fitipaldis
+4|1583850053|Dale comba|Canelita
+3|638786179|El tiburón|Henry Méndez
+2|636454225|Rayos de sol|José de Rico y Henry Méndez
+4|1646963810|Bara Bara Bere Bere|Alex Ferrari
+1|1169565155|All I Want for Christmas Is You|Mariah Carey
+1|202117984|Last Christmas|Wham!
+3|42229507|Por debajo de la mesa|Luis Miguel
+2|1441459347|Qué bonito es querer|Manuel Carrasco
+4|1786367708|Pueblo salvaje|Manuel Carrasco
+3|1308911270|Vino tinto|Estopa
+2|268603427|Y nos dieron las diez|Joaquín Sabina
+2|464358041|19 días y 500 noches|Joaquín Sabina
+3|276995946|Pájaros de barro|Manolo García
+4|276995940|A San Fernando, un ratito a pie y otro caminando|Manolo García
+2|219381245|Labios compartidos|Maná
+2|42017785|Rayando el sol|Maná
+3|358349025|Vivir sin aire|Maná
+2|1585690490|Súbeme la radio|Enrique Iglesias
+2|283126850|Rosas|La Oreja de Van Gogh
+2|283126838|La playa|La Oreja de Van Gogh
+1|1440652265|La camisa negra|Juanes
+2|19468966|La bilirrubina|Juan Luis Guerra
+1|80815277|La isla bonita|Madonna
+1|674461056|Waka Waka|Shakira
+4|1747822645|El pantalón|Las Chuches, Omar Montes y Lola Índigo
+3|283080644|Una foto en blanco y negro|El Canto del Loco
+2|858947191|Caminando por la vida|Melendi
+3|574930225|Tu jardín con enanitos|Melendi
+1|1686152955|Ai se eu te pego|Michel Teló
+1|1377817652|Felices los 4|Maluma
+1|1559520587|Hijo de la Luna|Mecano
+1|258647588|Macarena|Los del Río
+3|168342807|Apatrullando la ciudad|El Fary
+4|255688927|Campanera|Joselito
+1|1440636498|Danza Kuduro|Don Omar y Lucenzo
+5|1481482013|La cucaracha|El Combo Dominicano
+1|1452862511|Gangnam Style|PSY
+5|1456183076|KITT y los coches del pasado|Ladilla Rusa
+5|1561924143|Hello My Friends|Fórmula Abierta
+5|163300228|Hasiendo el amor (versión)|Dinio
+2|1443746027|Yo quiero bailar|Sonia y Selena
+1|326342716|Intro de Bob Esponja|Bob Esponja
+4|279643871|Malabares|Estopa
+5|279643883|Fábricas de sueños|Estopa
+3|168343798|El toro guapo|El Fary
+2|158401183|Dejaría todo|Chayanne
+3|1497529037|Devuélveme la vida|Antonio Orozco
+3|1446010232|Estoy hecho de pedacitos de ti|Antonio Orozco
+2|187478561|Son de amores|Andy & Lucas
+3|187478646|Tanto la quería|Andy & Lucas
+4|1443062889|Ángel malherido|El Barrio
+2|339006506|9.ª sinfonía (Himno de la alegría)|Beethoven
+2|339006394|Las cuatro estaciones (La primavera)|Vivaldi
+5|1733066812|No me lo contradigas|Los Yakis
+5|1726027463|Estilo gitano|Angeliyo el Blanco
+3|1772272999|Los peces en el río|David Bisbal
+1|187429633|Suavemente|Elvis Crespo
+3|1666015400|Hola, mi amor|Junco
+5|1797154836|Culo con caca (versión)|El Jarra
+2|586193261|El pollito Pío|Pulcino Pio
+4|913610820|Mandala|Fly Project
+3|546467981|Tacatà|Tacabro
+5|1786486496|Bebita|Hidalgo
+5|1606257468|Mamita molona|Los Yakis
+4|1442623293|Soy gitano|Camarón de la Isla
+1|1731384547|What Is Love|Haddaway
+2|726376576|Sexy Bitch|David Guetta y Akon
+3|440733037|Rain Over Me|Pitbull y Marc Anthony
+4|1445152388|Hangover|Taio Cruz y Flo Rida
+2|1442786716|Scream & Shout|will.i.am y Britney Spears
+3|973015801|Be My Lover|La Bouche
+2|91989806|Hung Up|Madonna
+4|319524374|Hotel Room Service|Pitbull
+4|1440284651|Ma chérie|DJ Antoine
+4|495560741|She Doesn't Mind|Sean Paul
+4|922876187|Outside|Calvin Harris y Ellie Goulding
+2|1440818653|Just Dance|Lady Gaga
+3|308035374|Right Round|Flo Rida
+3|613867347|Wild Ones|Flo Rida y Sia
+3|613867349|Good Feeling|Flo Rida
+4|440733039|Hey Baby|Pitbull y T-Pain
+3|922876189|Summer|Calvin Harris
+4|924035435|Lovers on the Sun|David Guetta
+2|1440520983|Alors on danse|Stromae
+4|529843561|Blow|Kesha
+1|1440769310|I Gotta Feeling|Black Eyed Peas
+3|1443076870|The Time (Dirty Bit)|Black Eyed Peas
+4|1443636801|Bumpy Ride|Mohombi
+1|1443286882|Poker Face|Lady Gaga
+2|201274644|Crazy in Love|Beyoncé
+3|1440754913|I Like It|Enrique Iglesias y Pitbull
+3|1440871474|Dark Horse|Katy Perry
+5|168343585|El morito Juan|El Fary
+4|1444053919|El Vaquilla|Los Chichos
+2|155661081|Y viva España|Manolo Escobar
+4|259102702|Dame veneno|Los Chunguitos
+4|259103064|Soy un perro callejero|Los Chunguitos
+5|1442412654|Bailarás con alegría|Los Chichos
+5|1443649978|Amor de compra y venta|Los Chichos
+5|1443655052|Son ilusiones|Los Chichos
+4|1443636503|Ni más ni menos|Los Chichos
+3|598957508|Como Camarón|Estopa
+3|581105694|El porompompero|Manolo Escobar
+1|598957502|Por la raja de tu falda|Estopa
+4|1844818392|Mi abuela|Wilfred y La Ganga
+5|1240314619|Nadie como tú|Camela
+`;
+const S=DATA.trim().split('\n').map(r=>{const [l,id,t,a]=r.split('|');return{l:+l,id,t,a}});
+const LV=[['Todas','#f6c95f'],['Fácil','#6fd694'],['Medio','#ffe27a'],['Difícil','#ffa65c'],['Experto','#ff93a0'],['Imposible','#a9dcf5']];
+const T=[.5,1,2,5,10], PT=[5,4,3,2,1];
+const $=i=>document.getElementById(i), fmt=s=>String(s).replace('.',',')+' s';
+const norm=s=>s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/&/g,'y').replace(/[^a-z0-9 ]/g,'').replace(/\s+/g,' ').trim();
+S.forEach(s=>s.k=norm(s.t+' '+s.a));
+const pick=a=>a[Math.random()*a.length|0];
+const store={get(k,d){try{return JSON.parse(localStorage.getItem('quiznav-'+k))??d}catch{return d}},set(k,v){try{localStorage.setItem('quiznav-'+k,JSON.stringify(v))}catch{}}};
+const calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
+
+let level=0,bags={},song=null,stage=0,over=false,token=0,pts=0,run=0,best=store.get('best',0),tried=new Set();
+let blocked=false;
+addEventListener('securitypolicyviolation',e=>{if(/apple|mzstatic/.test(e.blockedURI)){blocked=true;if(song)fail()}});
+let ac=null,gain=null,src=null,raf=0,meta=null,ready=null;
+const bufs=new Map();
+
+/* ── catálogo y audio ── */
+function jsonp(url){return new Promise((ok,no)=>{const cb='cb'+Math.random().toString(36).slice(2),s=document.createElement('script');
+  const end=()=>{clearTimeout(t);delete window[cb];s.remove()};
+  const t=setTimeout(()=>{end();window[cb]=()=>{};no(Error('tiempo'))},12000);
+  window[cb]=j=>{end();ok(j)};s.onerror=()=>{end();no(Error('red'))};s.src=url+'&callback='+cb;document.head.append(s)})}
+async function catalog(){
+  if(meta)return meta;
+  const old=store.get('meta',null);
+  if(old&&Date.now()-old.at<864e5&&S.every(s=>old.m[s.id]))return meta=old.m;
+  try{
+    const j=await jsonp('https://itunes.apple.com/lookup?country=ES&id='+S.map(s=>s.id).join(','));const m={};
+    for(const x of j.results)if(x.previewUrl)m[x.trackId]=[x.previewUrl,(x.artworkUrl100||'').replace('100x100','300x300'),x.trackViewUrl];
+    if(!Object.keys(m).length)throw Error('vacío');
+    store.set('meta',{at:Date.now(),m});return meta=m;
+  }catch(e){if(old)return meta=old.m;throw e}
+}
+function load(s){
+  if(!bufs.has(s.id)){
+    const p=(async()=>{
+      const m=(await catalog())[s.id];if(!m)throw Error('falta');
+      let b;
+      try{const r=await fetch(m[0]);if(!r.ok)throw Error('audio');
+        b=await new OfflineAudioContext(2,44100,44100).decodeAudioData(await r.arrayBuffer());
+      }catch(e){if(blocked)throw e;return{url:m[0]}} /* plan B: reproductor normal del navegador */
+      /* salta el silencio inicial e iguala el volumen */
+      const d=b.getChannelData(0);let i=0;while(i<d.length&&Math.abs(d[i])<.02)i++;if(i>=d.length)i=0;
+      let e=0,n=0;for(let k=i;k<Math.min(d.length,i+b.sampleRate*15);k+=9){e+=d[k]*d[k];n++}
+      return{b,off:i/b.sampleRate,g:Math.min(2.5,Math.max(.5,.24/Math.sqrt(e/n||1)))};
+    })();
+    p.catch(()=>bufs.delete(s.id));bufs.set(s.id,p);
+    if(bufs.size>6)bufs.delete(bufs.keys().next().value);
+  }
+  return bufs.get(s.id);
+}
+function volume(){if(gain)gain.gain.value=($('vol').value/100)**2}
+function stop(){cancelAnimationFrame(raf);if(src){src.onended=null;try{src.stop()}catch{}src=null}
+  $('hang').classList.remove('on');$('man').classList.remove('dance');icon(false);$('fill').style.width=0}
+function icon(p){$('ico').setAttribute('d',p?'M76 78q0-5 5-5h8q5 0 5 5v46q0 5-5 5h-8q-5 0-5-5ZM106 78q0-5 5-5h8q5 0 5 5v46q0 5-5 5h-8q-5 0-5-5Z':'M82 78q0-7 6-4l36 23q5 4 0 8l-36 23q-6 3-6-4Z');$('play').setAttribute('aria-label',p?'Parar':'Escuchar '+(over?'la canción':fmt(T[stage])))}
+async function play(){
+  if(!song)return;
+  if(src){stop();return}
+  const me=token;
+  ac??=new (window.AudioContext||window.webkitAudioContext)();
+  if(!gain){gain=ac.createGain();gain.connect(ac.destination);volume()}
+  ac.resume();
+  let a;try{a=await load(song)}catch{if(me===token)fail();return}
+  if(me!==token||src)return;
+  if(a.url)return playEl(a.url,me);
+  if(ac.state!=='running')await Promise.race([ac.resume(),new Promise(r=>setTimeout(r,800))]);
+  if(me!==token||src)return;
+  const max=a.b.duration-a.off,dur=Math.min(over?max:T[stage],max),t0=ac.currentTime+.03,env=ac.createGain();
+  env.connect(gain);env.gain.setValueAtTime(a.g,t0);env.gain.setValueAtTime(a.g,t0+dur-.004);env.gain.linearRampToValueAtTime(0,t0+dur);
+  src=ac.createBufferSource();src.buffer=a.b;src.connect(env);src.start(t0,a.off,dur);
+  src.onended=stop;
+  icon(true);$('hang').classList.add('on');$('man').classList.add('dance');
+  const total=over?dur:T[4],step=()=>{const p=Math.min(dur,Math.max(0,ac.currentTime-t0));$('fill').style.width=100*p/total+'%';raf=requestAnimationFrame(step)};step();
+}
+async function playEl(url,me){
+  const el=new Audio(url),dur=over?30:T[stage],total=over?30:T[4];let t=0;
+  el.volume=($('vol').value/100)**2;src={stop(){clearTimeout(t);el.pause()}};const mine=src;
+  icon(true);
+  try{await el.play()}catch{if(me===token&&src===mine){stop();fail()}return}
+  if(src!==mine)return el.pause();
+  $('hang').classList.add('on');$('man').classList.add('dance');
+  t=setTimeout(stop,dur*1000);el.onended=stop;
+  const step=()=>{$('fill').style.width=100*Math.min(dur,el.currentTime)/total+'%';raf=requestAnimationFrame(step)};step();
+}
+function fail(){
+  if(blocked){say('Esta vista previa bloquea el sonido. Descarga el archivo y ábrelo con doble clic en Chrome, Edge, Firefox o Safari.');return}
+  say('No se ha podido cargar la canción. Comprueba la conexión a internet. ');
+  const b=document.createElement('button');b.textContent='Reintentar';b.onclick=()=>{say('Cargando…');prep()};$('msg').append(b);
+}
+
+/* ── ronda ── */
+const pool=()=>S.filter(s=>!level||s.l===level);
+function draw(){
+  let b=bags[level];
+  if(!b?.length){b=pool();for(let i=b.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[b[i],b[j]]=[b[j],b[i]]}
+    if(b.length>1&&b.at(-1)===song)b.unshift(b.pop());bags[level]=b}
+  return b.pop();
+}
+function prep(){const me=token;load(song).then(()=>{if(me!==token)return;
+    if(!over)say(`Pulsa la bola para escuchar ${fmt(T[stage])}. Escribe el título o salta para oír más.`);
+    const b=bags[level];if(b?.length)load(b.at(-1)).catch(()=>{})},()=>{if(me===token)fail()})}
+function round(){
+  token++;stop();song=draw();stage=0;over=false;tried.clear();
+  $('card').hidden=true;$('ask').hidden=false;$('q').value='';close();$('man').classList.remove('lose','win');
+  say('Desenvolviendo la canción…');paint();prep();
+}
+function say(t){$('msg').textContent=t}
+function paint(){
+  const end=over?1:T[stage]/T[4];
+  $('open').style.width=100*end+'%';
+  $('mark').style.left=Math.max(3,Math.min(96,100*end))+'%';$('mark').textContent=over?'':fmt(T[stage]);$('mark').hidden=over;
+  $('len').textContent=over?'':fmt(T[stage]);
+  $('skipT').textContent=stage<4?`Saltar a ${fmt(T[stage+1])}`:'Me rindo';
+  document.querySelectorAll('.sec').forEach((b,i)=>{b.setAttribute('aria-pressed',!over&&i===stage);b.classList.toggle('done',i<stage);b.disabled=over||i<stage});
+  document.querySelectorAll('.lv').forEach((b,i)=>b.setAttribute('aria-pressed',i===level));
+  document.documentElement.style.setProperty('--lv',LV[level][1]);
+  $('pts').textContent=pts;$('run').textContent=run;$('best').textContent=best;
+  if(!src)icon(false);
+}
+function more(note=''){
+  if(over)return;
+  if(stage>=4)return finish(false);
+  stop();stage++;paint();say(note+`Ahora tienes ${fmt(T[stage])}.`);play();
+}
+function finish(ok){
+  stop();over=true;close();
+  const p=ok?PT[stage]:0;pts+=p;run=ok?run+1:0;if(run>best)store.set('best',best=run);
+  const m=meta?.[song.id]||[];
+  $('verdict').textContent=ok?`${pick(['¡Toma turrón!','¡Te ha tocado el Gordo!','¡Eso es!','¡De matrícula!'])} +${p} ${p===1?'punto':'puntos'}`:pick(['Carbón para ti…','Se te ha atragantado la uva','Esta vez no, era…']);
+  $('verdict').style.color=ok?'#17694d':'#a81c35';
+  $('title').textContent=song.t;$('artist').textContent=song.a;
+  $('cover').src=m[1]||'';$('cover').alt='Portada de '+song.t;
+  $('apple').hidden=!m[2];if(m[2])$('apple').href=m[2];
+  $('ask').hidden=true;$('card').hidden=false;
+  const left=bags[level].length;
+  say(ok?`Acertada con ${fmt(T[stage])}. `+(left?`Quedan ${left} en este nivel.`:'¡Has completado este nivel!'):left?`Quedan ${left} en este nivel.`:'Era la última de este nivel. Al seguir, se vuelve a barajar.');
+  $('man').classList.add(ok?'win':'lose');paint();$('next').focus({preventScroll:true});
+  if(ok)party();play();
+}
+function guess(s){
+  if(over)return;$('q').value='';close();
+  if(s===song)return finish(true);
+  tried.add(s);
+  const arts=x=>norm(x.a).split(/ y |, /);
+  const same=arts(s).some(a=>arts(song).includes(a));
+  more(same?`No es «${s.t}», ¡pero el artista sí! `:`No es «${s.t}». `);
+}
+
+/* ── buscador ── */
+let hits=[],sel=0;
+function close(){$('list').hidden=true;$('q').setAttribute('aria-expanded',false);$('q').removeAttribute('aria-activedescendant');hits=[]}
+function find(){
+  const w=norm($('q').value);if(!w)return close();
+  const ws=w.split(' ');
+  hits=S.filter(s=>!tried.has(s)&&ws.every(x=>s.k.includes(x))).sort((a,b)=>norm(b.t).startsWith(w)-norm(a.t).startsWith(w)||a.t.localeCompare(b.t,'es')).slice(0,6);
+  sel=0;list();
+}
+function list(){
+  $('list').hidden=false;$('q').setAttribute('aria-expanded',true);
+  if(!hits.length){$('list').innerHTML='<li>No está en la lista. Prueba con otra palabra.</li>';return}
+  $('list').replaceChildren(...hits.map((s,i)=>{const l=document.createElement('li'),b=document.createElement('b'),a=document.createElement('span');
+    l.id='o'+i;l.role='option';l.setAttribute('aria-selected',i===sel);b.textContent=s.t;a.textContent=s.a;l.append(b,a);
+    l.onpointerdown=e=>e.preventDefault();l.onclick=()=>guess(s);return l}));
+  $('q').setAttribute('aria-activedescendant','o'+sel);
+}
+$('q').oninput=find;$('q').onfocus=find;$('q').onblur=close;
+$('q').onkeydown=e=>{
+  if(e.key==='Escape')close();
+  if(hits.length&&(e.key==='ArrowDown'||e.key==='ArrowUp')){e.preventDefault();sel=(sel+(e.key==='ArrowDown'?1:-1)+hits.length)%hits.length;list()}
+};
+$('ask').onsubmit=e=>{e.preventDefault();if(hits.length)guess(hits[sel])};
+
+/* ── controles ── */
+$('levels').innerHTML='<svg id="wire" viewBox="0 0 980 44" preserveAspectRatio="none"><path d="M-400-10Q-160 40 0 14 160 40 326 16 490 44 654 16 820 40 980 14 1140 40 1400-10" fill="none" stroke="#154736" stroke-width="5" vector-effect="non-scaling-stroke"/></svg>'+
+  LV.map(([n,c],i)=>`<button class="lv" style="--c:${c};--drop:${[8,14,18,18,14,8][i]}px">${n}<small>${i?S.filter(s=>s.l===i).length:S.length}</small></button>`).join('');
+document.querySelectorAll('.lv').forEach((b,i)=>b.onclick=()=>{if(i===level)return;level=i;store.set('level',i);round()});
+T.forEach((t,i)=>{const k=document.createElement('div');k.className='tick';k.style.left=100*t/T[4]+'%';if(i<4)$('cane').append(k);
+  const b=document.createElement('button');b.className='sec';b.textContent=fmt(t);b.onclick=()=>{if(i<=stage)return;stop();stage=i;paint();say(`Ahora tienes ${fmt(T[i])}.`);play()};$('secs').append(b)});
+$('play').onclick=play;$('skip').onclick=()=>more();$('next').onclick=round;
+$('new').onclick=()=>{if(!over&&stage>0){run=0}round()};
+$('full').onclick=()=>{const d=document,r=d.documentElement;d.fullscreenElement?d.exitFullscreen():r.requestFullscreen?.()?.catch?.(()=>{})};
+if(!document.documentElement.requestFullscreen)$('full').hidden=true;
+$('vol').value=store.get('vol',70);$('vol').oninput=()=>{volume();store.set('vol',+$('vol').value)};
+addEventListener('click',e=>{if(e.detail)e.target.closest?.('button')?.blur()});
+addEventListener('keydown',e=>{if(e.code==='Space'&&!e.repeat&&!/INPUT|BUTTON|A/.test(document.activeElement.tagName)){e.preventDefault();play()}});
+
+/* ── nieve y confeti ── */
+const cv=$('sky'),cx=cv.getContext('2d');let W,H,bits=[],flakes=[];
+const size=()=>{const d=Math.min(2,devicePixelRatio||1);W=innerWidth;H=innerHeight;cv.width=W*d;cv.height=H*d;cx.setTransform(d,0,0,d,0,0);
+  flakes=Array.from({length:Math.min(90,W/12|0)},()=>({x:Math.random()*W,y:Math.random()*H,r:1+Math.random()*2.6,v:.25+Math.random()*.7,p:Math.random()*6}));if(calm)snow(0)};
+function snow(t){
+  cx.clearRect(0,0,W,H);cx.fillStyle='#fff8eeb0';cx.beginPath();
+  for(const f of flakes){f.y+=f.v;if(f.y>H+4){f.y=-4;f.x=Math.random()*W}const x=f.x+Math.sin(t/1400+f.p)*14;cx.moveTo(x+f.r,f.y);cx.arc(x,f.y,f.r,0,7)}
+  cx.fill();
+  bits=bits.filter(b=>b.y<H+20);
+  for(const b of bits){b.x+=b.vx;b.y+=b.vy;b.vy+=.16;b.vx*=.99;b.a+=b.s;cx.save();cx.translate(b.x,b.y);cx.rotate(b.a);cx.fillStyle=b.c;cx.beginPath();
+    for(let i=0;i<10;i++){const r=i%2?b.r*.45:b.r;cx.lineTo(Math.cos(i*Math.PI/5)*r,Math.sin(i*Math.PI/5)*r)}cx.fill();cx.restore()}
+  if(!calm)requestAnimationFrame(snow);
+}
+function party(){if(calm)return;const r=$('play').getBoundingClientRect(),x=r.left+r.width/2,y=r.top+r.height/2;
+  for(let i=0;i<70;i++){const a=Math.random()*6.28,v=3+Math.random()*8;bits.push({x,y,vx:Math.cos(a)*v,vy:Math.sin(a)*v-5,a,s:Math.random()*.2-.1,r:5+Math.random()*7,c:pick(['#f6c95f','#fff8ee','#e02b45','#6fd694','#a9dcf5'])})}}
+addEventListener('resize',size);size();if(!calm)requestAnimationFrame(snow);
+
+level=store.get('level',0);if(!LV[level])level=0;
+round();
+}
+</script>
+</body>
+</html>
